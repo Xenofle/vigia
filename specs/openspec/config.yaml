@@ -1,0 +1,18 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: Vigía, plataforma de monitorización de servicios web con página de estado pública.
+  Stack: Django 5 + Django REST Framework (backend/), React 19 + Vite (frontend/),
+  PostgreSQL 16, Redis 7 y Celery, todo en contenedores con Docker Compose.
+  Despliegue: VM de AWS EC2 con Nginx y HTTPS (Let's Encrypt), dominio jjcm-daw.me.
+  Cada usuario solo puede ver y modificar sus propios datos; un recurso ajeno responde 404.
+
+rules:
+  design:
+    - Indicar en Non-Goals qué queda fuera del alcance
+  tasks:
+    - Cada tarea indica cómo se verifica (test, comando o comportamiento observable)
