@@ -15,9 +15,9 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Probar conexión
+      - name: Ver SO del servidor
         run: |
           ssh -i ~/.ssh/id_ed25519 \
             -p ${{ secrets.SSH_PORT }} \
             ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
-            'echo "hello world en el servidor"'
+            "cat /etc/os-release"
