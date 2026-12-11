@@ -15,7 +15,7 @@ Autor: José Javier Contreras Morillo
 5. [Estructura del repositorio](#estructura-del-repositorio)
 6. [Requisitos previos](#requisitos-previos)
 7. [Puesta en marcha en local](#puesta-en-marcha-en-local)
-8. [Alternativa: arranque con Docker](#alternativa-arranque-con-docker)
+8. [Arranque con Docker](#arranque-con-docker)
 9. [Comandos disponibles](#comandos-disponibles)
 10. [Tutorial de uso](#tutorial-de-uso)
 11. [Flujo de trabajo con Git](#flujo-de-trabajo-con-git)
@@ -69,7 +69,7 @@ Desarrollar y desplegar una aplicación web completa que permita definir monitor
 |---|---|
 | Servidor | Python 3.13 + Django 5.2 |
 | Plantillas | Django Template Language + Bootstrap 5.2 |
-| Base de datos | SQLite en desarrollo; PostgreSQL prevista para el despliegue |
+| Base de datos | PostgreSQL 16, servido por un contenedor Docker |
 | ORM | El de Django, con migraciones versionadas |
 | Contenedores | Docker + Docker Compose |
 | Control de versiones | Git · `main` + ramas de trabajo · Conventional Commits |
@@ -98,7 +98,7 @@ Las vistas son **genéricas basadas en clases** (`ListView` y `DetailView`): Dja
 
 ### Base de datos
 
-Se trabaja sobre **SQLite** durante el desarrollo, que es la base de datos que Django configura por defecto y resulta adecuada para un volumen reducido de datos. Para el despliegue está prevista la migración a **PostgreSQL**, por tratarse de un motor preparado para mayor volumen y concurrencia. El cambio no afecta al código, porque el acceso a datos se hace íntegramente a través del ORM.
+El proyecto arrancó sobre **SQLite**, la base de datos que Django configura por defecto, y desde la UD6 trabaja sobre **PostgreSQL 16**, servido por un contenedor propio declarado en `docker-compose.yml`. PostgreSQL está preparado para mayor volumen y concurrencia, y usar el mismo motor en desarrollo y en el despliegue evita diferencias de comportamiento. El cambio no afectó al código, porque el acceso a datos se hace íntegramente a través del ORM.
 
 El modelo es **relacional** porque los datos están fuertemente relacionados y las claves foráneas garantizan la integridad a nivel de motor. Además, el proyecto se apoya en consultas de agregación sobre el histórico (disponibilidad, medias y percentiles de latencia), para las que SQL con índices compuestos es la herramienta adecuada. Se descarta un modelo documental porque el esquema es conocido y estable, y se perdería la integridad referencial.
 
@@ -169,10 +169,11 @@ vigia/
 │   ├── common/             # código compartido, vistas Home y Panel
 │   ├── core/               # monitorización
 │   ├── billing/            # facturación
+│   ├── usuarios/           # modelo de usuario propio y autenticación
 │   ├── templates/
 │   │   ├── common/         # plantillas base, panel, menú, paginación
-│   │   ├── core/           # listados y detalles de core
-│   │   └── billing/        # listados y detalles de billing
+│   │   ├── core/           # listados de core
+│   │   └── billing/        # listados de billing
 │   ├── fixtures/           # datos de prueba
 │   ├── manage.py
 │   ├── requirements.txt
@@ -197,6 +198,8 @@ vigia/
 ---
 
 ## Puesta en marcha en local
+
+> Desde la UD6 la base de datos es PostgreSQL y vive en su propio contenedor, así que la aplicación se arranca con Docker. El entorno virtual sigue siendo necesario para las herramientas de desarrollo.
 
 ### 1. Clonar el repositorio
 
@@ -225,45 +228,32 @@ cd backend
 pip install -r requirements.txt
 ```
 
-### 4. Preparar la base de datos
+### 4. Arrancar la aplicación
 
-```powershell
-python manage.py migrate
-python manage.py createsuperuser
-```
-
-Opcionalmente, cargar los datos de prueba incluidos en el repositorio:
-
-```powershell
-python manage.py loaddata fixtures/datos_prueba.json
-```
-
-### 5. Arrancar la aplicación
-
-```powershell
-python manage.py runserver
-```
+Se arranca con Docker, como se explica en el apartado siguiente.
 
 La aplicación queda disponible en **http://localhost:8000/** y el administrador en **http://localhost:8000/admin/**.
 
 > **No arranques con `runserver 0.0.0.0:8000` en local.** En Windows, `localhost` se resuelve primero como IPv6 y la conexión se rechaza. Esa dirección solo se usa dentro del contenedor.
 
-### 6. Comprobar que funciona
+### 5. Comprobar que funciona
 
-Entra en **http://localhost:8000/panel/** con el superusuario. Desde ahí se accede a los listados de las dos aplicaciones, y desde cada listado al detalle de cada registro.
+Entra en **http://localhost:8000/panel/** con el usuario `admin@vigia.local`, que crea la migración de datos de la UD6. Desde ahí se accede a los listados de las dos aplicaciones.
 
 ---
 
-## Alternativa: arranque con Docker
+## Arranque con Docker
 
 ```powershell
 cd backend
-docker compose up --build        # primera vez
-docker compose up                # arranques posteriores
-docker compose down              # detener
+docker compose up --build                         # primera vez
+docker compose exec web python manage.py migrate  # tablas y datos iniciales
+docker compose up                                 # arranques posteriores
+docker compose down                               # detener
+docker compose down -v                            # detener y borrar también los datos
 ```
 
-El contenedor publica el puerto 8000 de la aplicación en el puerto indicado en `docker-compose.yml`. Requiere Docker Desktop en marcha.
+El `migrate` crea las tablas y, con las migraciones de datos de la UD6, los catálogos de estados e impuestos y el usuario `admin@vigia.local`. El contenedor publica el puerto 8000 de la aplicación en el puerto indicado en `docker-compose.yml`. Requiere Docker Desktop en marcha.
 
 ---
 
@@ -280,6 +270,8 @@ El contenedor publica el puerto 8000 de la aplicación en el puerto indicado en 
 | `python manage.py shell` | Consola con la configuración del proyecto cargada |
 | `python manage.py dumpdata billing core --indent 2 --output fixtures/datos_prueba.json` | Exporta los datos de prueba |
 | `python manage.py loaddata fixtures/datos_prueba.json` | Restaura los datos de prueba |
+
+> Con el proyecto en Docker, estos comandos se ejecutan dentro del contenedor: `docker compose exec web python manage.py <comando>`.
 
 > Usa siempre la opción `--output` de `dumpdata`. La redirección `>` de PowerShell escribe el fichero en UTF-16 y `loaddata` no puede leerlo.
 
@@ -341,6 +333,9 @@ Registro de las tareas realizadas. El detalle completo, con estimaciones y estad
 | Octubre 2026 | Modelos de datos, administrador y datos de prueba |
 | Octubre 2026 | Operaciones con el ORM |
 | Octubre 2026 | Vistas, URLs, plantillas y paginación |
+| Noviembre 2026 | Altas, edición y borrado, formularios y validaciones |
+| Diciembre 2026 | Autenticación con modelo de usuario propio y allauth |
+| Diciembre 2026 | PostgreSQL en Docker, migraciones de datos, modelos abstractos y señales |
 
 ---
 

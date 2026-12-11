@@ -20,7 +20,7 @@ Es el Proyecto Intermodular de 2º de Desarrollo de Aplicaciones Web (DAW). El s
 |---|---|
 | Servidor | Python 3.13 + Django 5.2 |
 | Plantillas | Django Template Language + Bootstrap 5.2 |
-| Base de datos | SQLite en desarrollo; PostgreSQL prevista para el despliegue |
+| Base de datos | PostgreSQL 16 en el contenedor `db` (hasta la UD5 era SQLite) |
 | ORM | El de Django |
 | Contenedores | Docker + Docker Compose |
 | Cliente público | React 19 + Vite + Tailwind CSS (carpeta `frontend/`, en pausa) |
@@ -41,10 +41,11 @@ vigia/
 │   ├── common/             código compartido; vistas Home y Panel; actividadorm.py
 │   ├── core/               monitorización: servicios, monitores, comprobaciones, incidencias
 │   ├── billing/            facturación: clientes, facturas, cobros
+│   ├── usuarios/           modelo de usuario propio, login y señales
 │   ├── templates/
 │   │   ├── common/         base.html, base_intranet.html, panel, menú, paginación
-│   │   ├── core/           listados y detalles de los cinco modelos
-│   │   └── billing/        listados y detalles de los tres modelos
+│   │   ├── core/           listados de los cinco modelos
+│   │   └── billing/        listados de los tres modelos
 │   ├── fixtures/           datos de prueba exportados con dumpdata
 │   ├── manage.py
 │   ├── requirements.txt
@@ -68,10 +69,9 @@ Las aplicaciones son hermanas de `manage.py`, no van dentro del paquete de confi
 
 cd backend
 pip install -r requirements.txt
-Copy-Item .env.example .env       # si existe
-python manage.py migrate
-python manage.py runserver
 ```
+
+Desde la UD6 la base de datos es PostgreSQL y vive en el contenedor `db`, así que la aplicación se arranca con Docker. El entorno virtual sigue sirviendo para las herramientas de desarrollo.
 
 Disponible en `http://localhost:8000/`. El administrador, en `/admin/`.
 
@@ -80,14 +80,18 @@ Disponible en `http://localhost:8000/`. El administrador, en `/admin/`.
 ### Docker
 
 ```powershell
-docker compose up --build        # primera vez
-docker compose up                # arranques posteriores
-docker compose down
+docker compose up --build                         # primera vez
+docker compose exec web python manage.py migrate  # tablas y datos iniciales
+docker compose up                                 # arranques posteriores
+docker compose down                               # detener
+docker compose down -v                            # detener y borrar también los datos
 ```
 
 El contenedor publica el 8000 interno en el puerto configurado en `docker-compose.yml`.
 
 ### Otros comandos
+
+Con el proyecto en Docker se ejecutan dentro del contenedor: `docker compose exec web python manage.py <comando>`.
 
 | Comando | Para qué |
 |---|---|
@@ -109,23 +113,28 @@ El contenedor publica el 8000 interno en el puerto configurado en `docker-compos
 
 - **`core`** — la monitorización. Modelos `Servicio`, `Monitor`, `Comprobacion`, `Incidencia` y `ActualizacionIncidencia`.
 - **`billing`** — la facturación. Modelos `Cliente`, `Factura` y `Cobro`. Es la parte guiada del módulo; sus campos vienen fijados por el enunciado y **no deben modificarse**.
-- **`common`** — código compartido. Vistas `HomeView` y `PanelView`, plantillas base y `actividadorm.py`.
+- **`common`** — código compartido. Vistas `HomeView` y `PanelView`, plantillas base, mixins, modelos abstractos y `actividadorm.py`.
+- **`usuarios`** — modelo de usuario propio (`MyUser`, con el correo como identificador), login y logout propios, y las señales de la aplicación.
 
 ### Decisiones de modelo que no deben deshacerse
 
 - El **estado actual** del monitor (`estado`, `estado_desde`, `fallos_consecutivos`) se almacena en la propia tabla. Es desnormalización deliberada: calcularlo desde el histórico obligaría a recorrer millones de comprobaciones en cada carga del panel.
 - El comportamiento ante el borrado se decide por entidad: `CASCADE` cuando el hijo carece de sentido sin el padre, `PROTECT` para impedir borrar algo referenciado (un cliente con facturas, un usuario con monitores) y `SET_NULL` cuando el histórico debe sobrevivir a la referencia.
 - Las restricciones de unicidad se declaran con **`unique_together`**, no con `UniqueConstraint`, porque así lo exige el enunciado.
+- Los estados y tipos son **tablas de catálogo** (`TipoMonitor`, `EstadoMonitor`, `EstadoIncidencia`, `SeveridadIncidencia`, `OrigenIncidencia`, `TipoImpuesto`, `TramoImpuesto`), no `TextChoices`. Sus datos se cargan con migraciones de datos, así que un despliegue desde cero solo necesita `migrate`.
+- Los campos que se repiten están en **modelos abstractos** en `common/models.py`: `AuditFields`, `Persona`, `Ubicacion`, `Activo`, `Publicado` y `Valido`.
 
 ### Vistas y URLs
 
-Vistas genéricas basadas en clases: `ListView` y `DetailView`, con `model` y `template_name`. **Todas las rutas se declaran en `vigiaDjango/urls.py`**, no hay un `urls.py` por aplicación: es el criterio del ejemplo del profesor.
+Vistas genéricas basadas en clases: `ListView`, `CreateView`, `UpdateView` y `DeleteView`, con `model` y `template_name`. Las vistas de detalle se retiraron después de la UD3: desde cada listado se va directamente a la edición. **Todas las rutas se declaran en `vigiaDjango/urls.py`**, no hay un `urls.py` por aplicación: es el criterio del ejemplo del profesor.
 
-Nomenclatura de rutas: `<modelo>_list/` y `<modelo>_detail/<int:pk>/`, con nombres `<modelo>_list` y `<modelo>_detail`.
+Nomenclatura de rutas: `<modelo>_list/`, `<modelo>_create/`, `<modelo>_update/<int:pk>/` y `<modelo>_delete/<int:pk>/`, con el mismo nombre que la ruta.
 
 ### Plantillas
 
 Herencia en tres niveles: `base.html` → `base_intranet.html` → plantilla concreta, que rellena el bloque `main_content`. Los controles de paginación están en `common/paginacion.html` y se insertan con `include` en los ocho listados.
+
+Los formularios de alta y edición comparten `common/base_create_update.html`, y las confirmaciones de borrado `common/base_confirm_delete.html`.
 
 Los enlaces siempre con `{% url %}`, nunca con la ruta escrita a mano.
 
@@ -154,7 +163,7 @@ Cada modelo tiene su clase `ModelAdmin`. Las **comprobaciones son de solo lectur
 - **No omitir los comentarios con código de tarea.** Son un criterio de evaluación: el código sin identificar no se evalúa.
 - **No sustituir `unique_together` por `UniqueConstraint`**, aunque sea lo que Django recomienda hoy.
 - **No crear un `urls.py` por aplicación.** Todas las rutas van en el del proyecto.
-- **No editar a mano los ficheros de migraciones.**
+- **No editar a mano las migraciones de esquema** que genera `makemigrations`. Las migraciones de datos sí se escriben a mano, creándolas antes con `makemigrations <app> --empty`.
 - **No tocar `frontend/`** mientras esté en pausa.
 - **No actualizar Django por encima de la 5.2**, que es la versión fijada.
 - **No subir al repositorio** el entorno virtual, `db.sqlite3`, `static/`, `media/` ni ningún `__pycache__`.
