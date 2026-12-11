@@ -54,7 +54,7 @@ class ServicioDeleteView(BorradoMixin, DeleteView):
     model = Servicio
     success_url = reverse_lazy('servicio_list')
     titulo = 'Eliminar servicio'
-    mensaje_confirmación = '¿Está seguro de que quiere eliminar este servicio? Se eliminarán también sus monitores.'
+    mensaje_confirmacion = '¿Está seguro de que quiere eliminar este servicio? Se eliminarán también sus monitores.'
 
 # Monitor
 
@@ -112,7 +112,7 @@ class MonitorDeleteView(BorradoMixin, DeleteView):
     model = Monitor
     success_url = reverse_lazy('monitor_list')
     titulo = 'Eliminar monitor'
-    mensaje_confirmación = '¿Está seguro de que quiere eliminar este monitor? Se eliminará también su histórico de comprobaciones.'
+    mensaje_confirmacion = '¿Está seguro de que quiere eliminar este monitor? Se eliminará también su histórico de comprobaciones.'
 
 
 # Comprobacion
@@ -156,7 +156,7 @@ class ComprobacionDeleteView(BorradoMixin, DeleteView):
     model = Comprobacion
     success_url = reverse_lazy('comprobacion_list')
     titulo = 'Eliminar comprobación'
-    mensaje_confirmación = '¿Está seguro de que quiere eliminar esta comprobación del histórico?'
+    mensaje_confirmacion = '¿Está seguro de que quiere eliminar esta comprobación del histórico?'
 
 # Incidencia
 
@@ -221,7 +221,7 @@ class IncidenciaDeleteView(BorradoMixin, DeleteView):
     model = Incidencia
     success_url = reverse_lazy('incidencia_list')
     titulo = 'Eliminar incidencia'
-    mensaje_confirmación = '¿Está seguro de que quiere eliminar esta incidencia? Se eliminarán también sus actualizaciones.'
+    mensaje_confirmacion = '¿Está seguro de que quiere eliminar esta incidencia? Se eliminarán también sus actualizaciones.'
 
 # ActualizacionIncidencia
 
@@ -264,4 +264,4 @@ class ActualizacionIncidenciaDeleteView(BorradoMixin, DeleteView):
     model = ActualizacionIncidencia
     success_url = reverse_lazy('actualizacion_list')
     titulo = 'Eliminar actualización'
-    mensaje_confirmación = '¿Está seguro de que quiere eliminar esta actualización de la cronología?'
+    mensaje_confirmacion = '¿Está seguro de que quiere eliminar esta actualización de la cronología?'

@@ -7,7 +7,7 @@
     <h2 class="mb-4">{{ titulo }}</h2>
 
     <form method="post">{% csrf_token %}
-        <p>{{ mensaje_confirmación }}</p>
+        <p>{{ mensaje_confirmacion }}</p>
         {{ form }}
         <input type="submit" value="Confirmar" class="btn btn-danger me-2">
         <a class="btn btn-secondary" role="button" href="javascript:history.back()">Cancelar</a>

@@ -49,7 +49,7 @@ class ClienteDeleteView(BorradoMixin, DeleteView):
     model = Cliente
     success_url = reverse_lazy('cliente_list')
     titulo = 'Eliminar cliente'
-    mensaje_confirmación = '¿Está seguro de que quiere eliminar este cliente?'
+    mensaje_confirmacion = '¿Está seguro de que quiere eliminar este cliente?'
 
 # Factura
 
@@ -92,7 +92,7 @@ class FacturaDeleteView(BorradoMixin, DeleteView):
     model = Factura
     success_url = reverse_lazy('factura_list')
     titulo = 'Eliminar factura'
-    mensaje_confirmación = '¿Está seguro de que quiere eliminar esta factura?'
+    mensaje_confirmacion = '¿Está seguro de que quiere eliminar esta factura?'
 
 # Cobro
 
@@ -159,4 +159,4 @@ class CobroDeleteView(BorradoMixin, DeleteView):
     model = Cobro
     success_url = reverse_lazy('cobro_list')
     titulo = 'Eliminar cobro'
-    mensaje_confirmación = '¿Está seguro de que quiere eliminar este cobro?'
+    mensaje_confirmacion = '¿Está seguro de que quiere eliminar este cobro?'

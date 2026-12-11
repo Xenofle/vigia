@@ -33,12 +33,12 @@ class CreateUpdateMixin(ProtegidaMixin, SuccessMessageMixin):
 class BorradoMixin(ProtegidaMixin):
     template_name = 'common/base_confirm_delete.html'
     titulo = None
-    mensaje_confirmación = None
+    mensaje_confirmacion = None
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = self.titulo
-        context['mensaje_confirmación'] = self.mensaje_confirmación
+        context['mensaje_confirmacion'] = self.mensaje_confirmacion
         return context
 
     def form_valid(self, form):
