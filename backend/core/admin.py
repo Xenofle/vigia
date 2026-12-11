@@ -1,13 +1,5 @@
 from django.contrib import admin
-
-from .models import (
-    ActualizacionIncidencia,
-    Comprobacion,
-    Incidencia,
-    Monitor,
-    Servicio,
-)
-
+from .models import ( ActualizacionIncidencia, Comprobacion, EstadoIncidencia, EstadoMonitor, Incidencia, Monitor, OrigenIncidencia, Servicio, SeveridadIncidencia, TipoMonitor, )
 
 # UD3.4c - Configuración del administrador para el modelo Servicio
 @admin.register(Servicio)
@@ -90,3 +82,17 @@ class ActualizacionIncidenciaAdmin(admin.ModelAdmin):
     list_filter = ('estado',)
     search_fields = ('incidencia__titulo', 'mensaje')
     preserve_filters = True
+    
+# UD6.3b - Gestión común de los catálogos de core
+class CatalogoAdmin(admin.ModelAdmin):
+    list_display = ('nombre',)
+    list_display_links = ('nombre',)
+    search_fields = ('nombre',)
+    readonly_fields = ('create_date', 'update_date')
+
+
+admin.site.register(TipoMonitor, CatalogoAdmin)
+admin.site.register(EstadoMonitor, CatalogoAdmin)
+admin.site.register(EstadoIncidencia, CatalogoAdmin)
+admin.site.register(SeveridadIncidencia, CatalogoAdmin)
+admin.site.register(OrigenIncidencia, CatalogoAdmin)

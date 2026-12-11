@@ -50,6 +50,7 @@ class MonitorForm(forms.ModelForm):
         ]
 
     # UD4.3c - El destino ha de ser coherente con el tipo de comprobación
+    # UD6.3b - El tipo es ahora un registro del catálogo, no un valor de lista fija
     def clean(self):
         cleaned_data = super().clean()
         tipo = cleaned_data.get('tipo')
@@ -57,10 +58,10 @@ class MonitorForm(forms.ModelForm):
         host = cleaned_data.get('host')
         puerto = cleaned_data.get('puerto')
 
-        if tipo == Monitor.Tipo.HTTP and not url:
+        if tipo and tipo.nombre == 'HTTP/HTTPS' and not url:
             raise ValidationError('Un monitor de tipo HTTP necesita una URL.')
 
-        if tipo == Monitor.Tipo.TCP and (not host or not puerto):
+        if tipo and tipo.nombre == 'Puerto TCP' and (not host or not puerto):
             raise ValidationError('Un monitor de tipo TCP necesita un host y un puerto.')
 
         return cleaned_data
@@ -156,12 +157,13 @@ class IncidenciaForm(forms.ModelForm):
         fields = ['servicio', 'monitor', 'titulo', 'estado', 'severidad', 'origen', 'publica', 'cerrada_en']
 
     # UD4.3c - Coherencia entre el estado de la incidencia y su fecha de cierre
+    # UD6.3b - El estado es ahora un registro del catálogo
     def clean(self):
         cleaned_data = super().clean()
         estado = cleaned_data.get('estado')
         cerrada_en = cleaned_data.get('cerrada_en')
 
-        if estado == Incidencia.Estado.RESUELTA and not cerrada_en:
+        if estado and estado.nombre == 'Resuelta' and not cerrada_en:
             raise ValidationError('Una incidencia resuelta ha de tener fecha de cierre.')
 
         if cerrada_en and self.instance.abierta_en and cerrada_en < self.instance.abierta_en:
