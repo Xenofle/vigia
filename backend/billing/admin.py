@@ -1,7 +1,6 @@
 from django.contrib import admin
 
-from .models import Cliente, Cobro, Factura
-
+from .models import Cliente, Cobro, Factura, TipoImpuesto, TramoImpuesto
 
 # UD3.4b - Configuración del administrador para el modelo Cliente
 @admin.register(Cliente)
@@ -36,3 +35,19 @@ class CobroAdmin(admin.ModelAdmin):
     @admin.display(description='N.º factura', ordering='factura__num_factura')
     def num_factura(self, obj):
         return obj.factura.num_factura
+    
+# UD6.3a - Gestión de los catálogos de impuestos
+@admin.register(TipoImpuesto)
+class TipoImpuestoAdmin(admin.ModelAdmin):
+    list_display = ('nombre',)
+    list_display_links = ('nombre',)
+    search_fields = ('nombre',)
+    readonly_fields = ('create_date', 'update_date')
+
+
+@admin.register(TramoImpuesto)
+class TramoImpuestoAdmin(admin.ModelAdmin):
+    list_display = ('tipo', 'porcentaje')
+    list_display_links = ('tipo',)
+    list_filter = ('tipo',)
+    readonly_fields = ('create_date', 'update_date')
