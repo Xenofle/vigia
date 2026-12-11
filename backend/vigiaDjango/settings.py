@@ -92,10 +92,15 @@ WSGI_APPLICATION = 'vigiaDjango.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# UD6.2b - Motor de base de datos PostgreSQL, servido por el contenedor db
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'vigia',
+        'USER': 'vigia',
+        'PASSWORD': 'vigia',
+        'HOST': 'db', #nombre del docker-compose.yml
+        'PORT': 5432,
     }
 }
 

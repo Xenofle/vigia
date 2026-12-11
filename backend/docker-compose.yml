@@ -1,10 +1,24 @@
-# UD3.2h - Orquestación del contenedor de la aplicación
 services:
+
+  # UD6.2a - Servicio de base de datos PostgreSQL
+  db:
+    image: postgres:16
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_DB=vigia
+      - POSTGRES_USER=vigia
+      - POSTGRES_PASSWORD=vigia
 
   web:
     build: .
     command: python manage.py runserver 0.0.0.0:8000
-    ports:
-      - "8000:8000"
     volumes:
       - .:/code
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+volumes:
+  datos_postgres:
