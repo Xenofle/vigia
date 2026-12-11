@@ -7,6 +7,10 @@ __pycache__/
 # Base de datos local
 *.sqlite3
 
+# Copias de seguridad hechas antes de la UD6
+*.ud5
+fixtures.ud5/
+
 # Ficheros generados por Django
 backend/static/
 backend/media/
