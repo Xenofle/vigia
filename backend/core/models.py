@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 
-from common.models import AuditFields
+from common.models import Activo, AuditFields
 
 
 # UD6.3b - Catálogo de tipos de comprobación de un monitor
@@ -98,7 +98,8 @@ class Servicio(models.Model):
 
 
 # UD3.3a - Modelo Monitor: comprobación configurada sobre una URL o un puerto
-class Monitor(models.Model):
+# UD6.4 - El campo activo se hereda del modelo abstracto Activo
+class Monitor(Activo):
     servicio = models.ForeignKey(
         Servicio, on_delete=models.CASCADE, verbose_name='Servicio'
     )
@@ -130,7 +131,6 @@ class Monitor(models.Model):
     umbral_latencia_ms = models.PositiveIntegerField(
         verbose_name='Umbral de latencia (ms)', default=2000
     )
-    activo = models.BooleanField(verbose_name='Activo', default=True)
     publico = models.BooleanField(verbose_name='Visible en la página pública', default=True)
 
     # Estado actual, almacenado en el propio monitor para no recalcularlo

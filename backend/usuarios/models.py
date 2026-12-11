@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 
+from common.models import AuditFields
+
 
 # UD5.1 - Manager que identifica al usuario por su correo electrónico
 class MyUserManager(BaseUserManager):
@@ -33,13 +35,12 @@ class MyUserManager(BaseUserManager):
 
 
 # UD5.1 - Modelo de usuario cuyo campo principal es el correo electrónico
-class MyUser(AbstractBaseUser, PermissionsMixin):
+# UD6.4 - Las fechas de alta y modificación se heredan del modelo abstracto AuditFields
+class MyUser(AuditFields, AbstractBaseUser, PermissionsMixin):
     username = models.CharField(
         verbose_name='Nombre de usuario', max_length=150, null=True, blank=True
     )
     email = models.EmailField(verbose_name='Correo electrónico', unique=True)
-    create_date = models.DateTimeField(verbose_name='Fecha de alta', auto_now_add=True)
-    update_date = models.DateTimeField(verbose_name='Última modificación', auto_now=True)
     is_staff = models.BooleanField(verbose_name='Acceso al administrador', default=False)
     is_active = models.BooleanField(verbose_name='Activo', default=False)
 
